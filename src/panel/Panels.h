@@ -3,6 +3,7 @@
 #include <RPS_UI_Framework/Framework.h>
 
 #include <cstdint>
+#include <optional>
 
 // The mod's two panels in RPS UI Framework: the main panel, and the keyboard panel that
 // follows under it. Any thread but the render thread. The desktop preview replaces this with its own window.
@@ -13,10 +14,12 @@ namespace mod_explorer::panels
     inline constexpr float kMainHeight = 900.0f;
     inline constexpr float kKeyboardWidth = 2080.0f;
     inline constexpr float kKeyboardHeight = 480.0f;
-    // The main panel's width in game units.
-    inline constexpr float kDefaultSize = 96.0f;
+    // The main panel's width in game units. The default is its layout at the size Mods Config FO4 VR
+    // shows its menu's at Mods Config's default fScale, which RPS UI's opening pose gives; the player may
+    // resize it to twice that.
+    inline constexpr float kDefaultSize = 180.0f;
     inline constexpr float kMinimumSize = 72.0f;
-    inline constexpr float kMaximumSize = 180.0f;
+    inline constexpr float kMaximumSize = 360.0f;
 
     struct Callbacks
     {
@@ -24,8 +27,11 @@ namespace mod_explorer::panels
         rpsui::api::framework::PanelDrawCallback draw{ nullptr };
     };
 
-    // Registers both panels, once. False, logged, without RPS UI Framework 2.0.
+    // Registers both panels, once. False, logged, without RPS UI Framework 2.1.
     [[nodiscard]] bool install(const Callbacks& main, const Callbacks& keyboard) noexcept;
+    // Game thread. Where Mods Config FO4 VR opens its menu, for the main panel (RPS UI's
+    // getOpeningPose); nullopt while RPS UI cannot give it.
+    [[nodiscard]] std::optional<rpsui::api::framework::PanelPose> openingPose() noexcept;
     // False, logged, when RPS UI Framework refuses it.
     [[nodiscard]] bool open(const rpsui::api::framework::PanelPose& pose) noexcept;
     // Closes the keyboard panel with the main panel.

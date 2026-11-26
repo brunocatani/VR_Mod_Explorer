@@ -58,7 +58,7 @@ namespace mod_explorer::panels
         }
         if (rpsui::api::acquire(rpsUiQuery(), s.api) != rpsui::api::Result::Ok) {
             s.api = nullptr;
-            logger::error("RPS UI Framework 2.0 is required");
+            logger::error("RPS UI Framework 2.1 is required");
             return false;
         }
 
@@ -82,8 +82,9 @@ namespace mod_explorer::panels
         panel.minimumPhysicalWidth = kMinimumSize;
         panel.maximumPhysicalWidth = kMaximumSize;
         panel.sortOrder = 310;
-        // Grip held on the panel carries it; the keyboard follows it.
-        panel.flags = static_cast<std::uint32_t>(fw::PanelFlag::ConfigNavigation) | static_cast<std::uint32_t>(fw::PanelFlag::Movable);
+        // Grip held on the panel carries it; the keyboard follows it. Both curve as Mods Config's menu does.
+        panel.flags = static_cast<std::uint32_t>(fw::PanelFlag::ConfigNavigation) | static_cast<std::uint32_t>(fw::PanelFlag::Movable) |
+            static_cast<std::uint32_t>(fw::PanelFlag::Curved);
         panel.imgui = RPSUI_IMGUI_BUILD();
         panel.setupCallback = main.setup;
         panel.drawCallback = main.draw;
@@ -101,7 +102,8 @@ namespace mod_explorer::panels
         panel.layoutWidth = kKeyboardWidth;
         panel.layoutHeight = kKeyboardHeight;
         panel.sortOrder = 311;
-        panel.flags = static_cast<std::uint32_t>(fw::PanelFlag::ConfigNavigation) | static_cast<std::uint32_t>(fw::PanelFlag::FixedSize);
+        panel.flags = static_cast<std::uint32_t>(fw::PanelFlag::ConfigNavigation) | static_cast<std::uint32_t>(fw::PanelFlag::FixedSize) |
+            static_cast<std::uint32_t>(fw::PanelFlag::Curved);
         panel.setupCallback = keyboard.setup;
         panel.drawCallback = keyboard.draw;
         if (const auto result = s.api->registerPanel(s.owner, &panel, &s.keyboard); result != rpsui::api::Result::Ok) {
@@ -110,6 +112,17 @@ namespace mod_explorer::panels
         }
         logger::info("Panels registered with RPS UI Framework");
         return true;
+    }
+
+    std::optional<fw::PanelPose> openingPose() noexcept
+    {
+        auto& s = state();
+        std::scoped_lock lock(s.mutex);
+        fw::PanelPose pose;
+        if (!s.main || s.api->getOpeningPose(s.owner, s.main, &pose) != rpsui::api::Result::Ok) {
+            return std::nullopt;
+        }
+        return pose;
     }
 
     bool open(const fw::PanelPose& pose) noexcept

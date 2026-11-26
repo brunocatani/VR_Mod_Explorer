@@ -5,6 +5,7 @@
 #include "ModsConfig.h"
 #include "RpsUi.h"
 #include "panel/ExplorerPanel.h"
+#include "panel/Panels.h"
 
 #include <RPS_UI_Framework/Input.h>
 
@@ -14,9 +15,6 @@ namespace mod_explorer::host
     {
         namespace input = rpsui::api::input;
 
-        // In front of the headset, a little under eye height, in game units.
-        constexpr float kOpenDistance = 58.0f;
-        constexpr float kOpenDrop = 10.0f;
         // Mods Config's menu minimizes on its next frame, and RPS UI then has its input back.
         constexpr double kOpenWithinSeconds = 2.0;
         // After the press that closed the panel, so that it does not press Mods Config's menu.
@@ -42,44 +40,14 @@ namespace mod_explorer::host
             return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
         }
 
-        // The headset's position and its forward direction flattened onto the floor.
-        [[nodiscard]] std::optional<rpsui::api::framework::PanelPose> poseInFrontOfHeadset() noexcept
-        {
-            const auto* player = RE::PlayerCharacter::GetSingleton();
-            const auto* hmd = player ? player->vrNodes.hmdNode : nullptr;
-            if (!hmd) {
-                return std::nullopt;
-            }
-            const auto& world = hmd->world;
-            // A node's forward is its local +Y in world space.
-            float x = world.rotate.entry[1].x, y = world.rotate.entry[1].y;
-            const float length = std::hypot(x, y);
-            if (!std::isfinite(length) || length < 0.05f || !std::isfinite(world.translate.x) || !std::isfinite(world.translate.y) ||
-                !std::isfinite(world.translate.z)) {
-                return std::nullopt;
-            }
-            x /= length;
-            y /= length;
-            rpsui::api::framework::PanelPose pose;
-            pose.center[0] = world.translate.x + x * kOpenDistance;
-            pose.center[1] = world.translate.y + y * kOpenDistance;
-            pose.center[2] = world.translate.z - kOpenDrop;
-            pose.right[0] = y;  // forward x up
-            pose.right[1] = -x;
-            pose.right[2] = 0.0f;
-            pose.front[0] = -x;
-            pose.front[1] = -y;
-            pose.front[2] = 0.0f;
-            return pose;
-        }
-
         void serviceOpenRequest(State& s, bool usable, double now)
         {
             const double until = s.openUntil;
             if (until <= 0.0) {
                 return;
             }
-            const auto pose = usable ? poseInFrontOfHeadset() : std::nullopt;
+            // Where Mods Config's menu opens, so going from one to the other does not move the view.
+            const auto pose = usable ? panels::openingPose() : std::nullopt;
             if (pose && panel::open(*pose)) {
                 s.openUntil = 0.0;
                 s.restoreAt = 0.0;
@@ -179,7 +147,7 @@ namespace mod_explorer::host
     {
         auto& s = state();
         if (!s.token) {
-            return "VR Mod Explorer needs RPS UI Framework 2.0.";
+            return "VR Mod Explorer needs RPS UI Framework 2.1.";
         }
         if (!s.sessionReady) {
             return "VR Mod Explorer opens only in a loaded game.";

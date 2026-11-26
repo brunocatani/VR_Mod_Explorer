@@ -64,7 +64,9 @@ namespace mod_explorer::panel
         std::atomic<SearchField> s_search{ SearchField::None };
         std::atomic_bool s_open{ false };
         std::atomic_bool s_closedByPlayer{ false };
-        std::atomic<float> s_size{ panels::kDefaultSize };
+        // The player's width, kept while the game runs; 0 until the panel was first shown, so it first
+        // opens at the opening pose's width.
+        std::atomic<float> s_size{ 0.0f };
 
         constexpr std::size_t kActionLimit = 32;
         std::mutex s_actionMutex;
@@ -629,7 +631,9 @@ namespace mod_explorer::panel
             return true;
         }
         buildIndex();
-        pose.physicalWidth = s_size.load(std::memory_order_acquire);
+        if (const float size = s_size.load(std::memory_order_acquire); size > 0.0f) {
+            pose.physicalWidth = size;
+        }
         pose.physicalHeight = pose.physicalWidth * panels::kMainHeight / panels::kMainWidth;
         if (!panels::open(pose)) {
             return false;
