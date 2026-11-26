@@ -1,12 +1,12 @@
 # AGENTS.md — VR Mod Explorer
 
-VR Mod Explorer lists the items of every loaded plugin on an RPS UI panel and adds them to the player's inventory. It opens from a Quick Launch button of Mods Config FO4 VR.
+VR Mod Explorer lists the items of every loaded plugin on an RPS UI panel and adds them to the player's inventory. It opens from a Quick Launch button of Mods Config FO4 VR, or the Open button of its own page there (`data/mod/ModsConfigFO4/Config/VR_Mod_Explorer/spec.json`, deployed with the DLL); both run the client function `open`.
 
 ## Layout
 
 - `src/game/`: the item index, the searches and adding items (`SpawnBrowser`). It draws nothing and includes no UI code, so another UI can be put over it.
 - `src/panel/`: the panel. `ExplorerPanel` draws and queues what was clicked; `Panels` registers with RPS UI Framework; `OnScreenKeyboard` and `TextLine` are the searches' keyboard and text; `Style` is the RPS UI theme.
-- `src/Host.*`: opening and closing, from RPS UI's input callback. `src/ModsConfig.*`: the Quick Launch button.
+- `src/Host.*`: opening and closing, from RPS UI's input callback. `src/ModsConfig.*`: the Quick Launch entry and its function `open`.
 - `preview/`: `ModExplorerPreview.exe`, the panel with sample items on the desktop; `--capture <folder>` saves it as PNG.
 - `external/ModsConfigFO4/`: Mods Config FO4 VR's client header, copied as is and never edited (`ORIGIN.txt`).
 - `tests/`: targeted tests.

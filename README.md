@@ -15,7 +15,7 @@ Fallout 4 VR, F4SEVR, [RPS UI Framework](https://github.com/brunocatani/RPS_UI_F
 
 ## Using it
 
-Open Mods Config FO4 VR and press **Open** beside **VR Mod Explorer** in the Quick Launch section of its front page. Mods Config steps aside while the panel is open and comes back once you close it. A grip tap goes back: from a search, from an item, then closes the panel.
+Open Mods Config FO4 VR and press **Open** beside **VR Mod Explorer** in the Quick Launch section of its front page, or on VR Mod Explorer's page in its list of mods. Mods Config steps aside while the panel is open and comes back once you close it. A grip tap goes back: from a search, from an item, then closes the panel.
 
 ## Building
 

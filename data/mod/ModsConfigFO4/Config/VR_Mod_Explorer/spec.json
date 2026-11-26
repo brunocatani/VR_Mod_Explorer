@@ -1,0 +1,27 @@
+{
+  "minSchemaVersion": 1,
+  "modName": "VR_Mod_Explorer",
+  "displayName": "VR Mod Explorer",
+  "help": "Browse the items of every loaded mod and add them to your inventory.",
+  "category": "Utilities",
+  "specVersion": 1,
+  "f4sePluginRequirements": [
+    "VR_Mod_Explorer"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "text": "Browse the items of every loaded mod and add them to your inventory."
+    },
+    {
+      "type": "button",
+      "text": "VR Mod Explorer",
+      "help": "Opens VR Mod Explorer's panel and sets this menu aside until you close it.",
+      "buttonText": "Open",
+      "action": {
+        "type": "CallNativeFunction",
+        "function": "open"
+      }
+    }
+  ]
+}
