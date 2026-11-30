@@ -2,6 +2,8 @@
 
 VR Mod Explorer is a Fallout 4 VR mod that lists the items of every loaded mod on a panel in the world and adds them to your inventory.
 
+It began as the Spawner of RobCo PALM's menu and is now an independent mod. It no longer needs RobCo PALM: it opens from Mods Config FO4 VR.
+
 ## Features
 
 - Every loaded plugin's weapons, armor, ammo, aid, books, misc items and keys, in load order, with one list of all ammo first. With Flying BRICKS loaded, that list holds its rounds alone.
