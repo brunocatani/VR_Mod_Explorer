@@ -2,7 +2,7 @@
 
 VR Mod Explorer is a Fallout 4 VR mod that lists the items of every loaded mod on a panel in the world and adds them to your inventory.
 
-It began as the Spawner of RobCo PALM's menu and is now an independent mod. It no longer needs RobCo PALM: it opens from Mods Config FO4 VR.
+It began as the Spawner of RPS UI Framework's menu, the one RobCo PALM's Config opened, and is now a mod of its own. It needs neither that menu nor RobCo PALM: it opens from Mods Config FO4 VR.
 
 ## Features
 
@@ -13,11 +13,32 @@ It began as the Spawner of RobCo PALM's menu and is now an independent mod. It n
 
 ## Requirements
 
-Fallout 4 VR, F4SEVR, [RPS UI Framework](https://github.com/brunocatani/RPS_UI_Framework) 2.0 or newer, and [Mods Config FO4 VR](https://github.com/ArthurHub/F4VR-Mods-Config), which opens it.
+- Fallout 4 VR and [F4SEVR](https://f4se.silverlock.org/).
+- [RPS UI Framework](https://www.nexusmods.com/fallout4/mods/108951) 2.0.2 or newer, which draws the panel.
+- [Mods Config FO4 VR](https://www.nexusmods.com/fallout4/mods/110945), which opens it.
+
+## Installing
+
+Install the zip from [Releases](https://github.com/brunocatani/VR_Mod_Explorer/releases/latest) with your mod manager. It puts these into `Data`:
+
+```text
+F4SE/Plugins/VR_Mod_Explorer.dll
+ModsConfigFO4/Config/VR_Mod_Explorer/spec.json
+```
+
+The mod has no plugin file, no settings file and nothing to set up.
 
 ## Using it
 
-Open Mods Config FO4 VR and press **Open** beside **VR Mod Explorer** in the Quick Launch section of its front page, or on VR Mod Explorer's page in its list of mods. Mods Config steps aside while the panel is open and comes back once you close it. A grip tap goes back: from a search, from an item, then closes the panel.
+Open Mods Config FO4 VR (hold both thumbsticks pressed in) and press **Open** beside **VR Mod Explorer** in the Quick Launch section of its front page, or on VR Mod Explorer's page in its list of mods. Mods Config steps aside while the panel is open and comes back once you close it.
+
+- The panel opens as far away, as large and as curved as Mods Config FO4 VR's menu, upright just under eye level. Tuning Mods Config's distance, curve and scale moves it too.
+- A grip tap goes back: from a search, from an item, then closes the panel.
+- A trigger press beside the panel closes it. The press does not reach the game.
+
+## Troubleshooting
+
+The log is `Documents\My Games\Fallout4VR\F4SE\VR_Mod_Explorer.log`. Without RPS UI Framework the Quick Launch button says so in place of opening the panel; without Mods Config FO4 VR nothing opens it.
 
 ## Building
 
