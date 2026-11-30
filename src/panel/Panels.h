@@ -32,6 +32,9 @@ namespace mod_explorer::panels
     // Game thread. Where Mods Config FO4 VR opens its menu, for the main panel (RPS UI's
     // getOpeningPose); nullopt while RPS UI cannot give it.
     [[nodiscard]] std::optional<rpsui::api::framework::PanelPose> openingPose() noexcept;
+    // Input callback: whether the hand's UI ray is on the main panel or its keyboard (RPS UI's
+    // getPointedPanel). True when RPS UI cannot tell, so an unknown answer never closes the panel.
+    [[nodiscard]] bool handOnPanels(rpsui::api::framework::PhysicalHand hand) noexcept;
     // False, logged, when RPS UI Framework refuses it.
     [[nodiscard]] bool open(const rpsui::api::framework::PanelPose& pose) noexcept;
     // Closes the keyboard panel with the main panel.

@@ -125,6 +125,17 @@ namespace mod_explorer::panels
         return pose;
     }
 
+    bool handOnPanels(fw::PhysicalHand hand) noexcept
+    {
+        auto& s = state();
+        std::scoped_lock lock(s.mutex);
+        std::uint64_t pointed{ 0 };
+        if (!s.main || s.api->getPointedPanel(s.owner, hand, &pointed) != rpsui::api::Result::Ok) {
+            return true;
+        }
+        return pointed != 0 && (pointed == s.main || pointed == s.keyboard);
+    }
+
     bool open(const fw::PanelPose& pose) noexcept
     {
         auto& s = state();

@@ -26,7 +26,12 @@ namespace mod_explorer::host
             std::uint64_t token{ 0 };
             std::atomic_bool sessionReady{ false };
             std::atomic<double> openUntil{ 0.0 };  // 0 while nothing is asked.
-            double restoreAt{ 0.0 };               // Input callback only: 0 while Mods Config's menu is not waiting for the panel.
+            double restoreAt{ 0.0 };
+            // Input callback only. Each hand's trigger last frame, held as down while the panel is closed so the
+            // press that opened it never counts, and a trigger whose press closed the panel, kept from the game
+            // until it is released.
+            std::array<bool, 2> triggerDown{ true, true };
+            std::array<bool, 2> triggerDrain{};               // Input callback only: 0 while Mods Config's menu is not waiting for the panel.
         };
 
         [[nodiscard]] State& state() noexcept
@@ -88,6 +93,33 @@ namespace mod_explorer::host
             panel::service(std::span<const panel::KeyEvent>(keys.data(), count));
         }
 
+        // A trigger pressed with the hand's ray off the panel and its keyboard closes the panel, as a press beside
+        // a menu does. While the panel is open, and until that press is released, the trigger is kept from the game.
+        void serviceOutsidePress(State& s, const input::Frame& frame)
+        {
+            constexpr std::uint64_t kTrigger = std::uint64_t{ 1 } << 33;
+            input::Capture capture;
+            for (unsigned hand = 0; hand < 2; ++hand) {
+                const bool open = panel::isOpen();
+                const bool down = (frame.hands[hand].pressed & kTrigger) != 0;
+                const bool rising = down && !s.triggerDown[hand];
+                s.triggerDown[hand] = down || !open;
+                if (!down) {
+                    s.triggerDrain[hand] = false;
+                }
+                if (rising && open && frame.hands[hand].valid &&
+                    !panels::handOnPanels(hand ? rpsui::api::framework::PhysicalHand::Right : rpsui::api::framework::PhysicalHand::Left)) {
+                    s.triggerDrain[hand] = true;
+                    panel::closeByPlayer();
+                    logger::info("Closed by a trigger off the panel ({} hand)", hand ? "right" : "left");
+                }
+                if (panel::isOpen() || s.triggerDrain[hand]) {
+                    capture.buttons[hand] = kTrigger;
+                }
+            }
+            (void)s.input->capture(s.token, &capture);
+        }
+
         void RPSUI_CALL onInput(const input::Frame* frame, void*) noexcept
         {
             try {
@@ -100,6 +132,7 @@ namespace mod_explorer::host
                 serviceOpenRequest(s, usable, now);
                 serviceRestore(s, now);
                 if (usable) {
+                    serviceOutsidePress(s, *frame);
                     serviceKeyboard(s);
                 }
             } catch (...) {

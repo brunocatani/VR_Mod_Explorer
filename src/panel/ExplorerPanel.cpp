@@ -655,6 +655,8 @@ namespace mod_explorer::panel
 
     bool isOpen() noexcept { return s_open.load(std::memory_order_acquire); }
 
+    void closeByPlayer() noexcept { closedByPlayer(); }
+
     bool takeClosedByPlayer() noexcept { return s_closedByPlayer.exchange(false, std::memory_order_acq_rel); }
 
     bool keyboardWanted() noexcept { return isOpen() && s_search.load(std::memory_order_acquire) != SearchField::None; }
